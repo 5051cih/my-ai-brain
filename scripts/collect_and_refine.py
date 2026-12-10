@@ -109,7 +109,7 @@ def main() -> None:
 
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     resp = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",  # 2.5-flash는 신규 사용자에게 404
         contents=PROMPT.format(posts="\n\n".join(posts)),
     )
 
