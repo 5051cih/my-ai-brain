@@ -19,11 +19,14 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install feedparser requests google-genai
+        run: pip install requests google-genai
 
       - name: Collect and refine tips
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # 선택: 없으면 Reddit은 건너뛰고 HackerNews만 수집
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
         run: python scripts/collect_and_refine.py
 
       - name: Commit and push
