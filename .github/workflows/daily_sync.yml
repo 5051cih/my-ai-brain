@@ -1,0 +1,36 @@
+name: Daily AI Tips Sync
+
+on:
+  schedule:
+    - cron: '0 23 * * *'  # 매일 KST 08:00
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install feedparser requests google-genai
+
+      - name: Collect and refine tips
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/collect_and_refine.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add daily_tips/
+          git diff --cached --quiet && echo "변경 없음" && exit 0
+          git commit -m "chore: daily tips $(TZ=Asia/Seoul date +%Y-%m-%d)"
+          git push
